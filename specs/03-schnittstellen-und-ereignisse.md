@@ -1,8 +1,8 @@
-# Werkbank 03: Pipeline-Vertrag, Workflows und Ereignisse
+# Foundry 03: Pipeline-Vertrag, Workflows und Ereignisse
 
 Status: Entwurf · 12.12.2026
 
-## `werkbank.toml` (Beispiel SpecLab)
+## `foundry.toml` (Beispiel SpecLab)
 
 ```toml
 [repo]
@@ -26,7 +26,7 @@ build = "npm ci && npm run build"
 artifact = "static"
 paths = ["frontend/**"]
 
-[tests]               # an Testfeld übergeben
+[tests]               # an Crucible übergeben
 unit = true
 service = true
 contract = true
@@ -37,21 +37,21 @@ e2e = "main-only"
 
 | Datei | Aufruf | Inhalt |
 |---|---|---|
-| `.github/workflows/pipeline.yml` | `uses: <owner>/Werkbank/.github/workflows/pipeline.yml@<sha>` | Checkout, `werkbank run`, Artefakte hochladen; ruft `build-attest.yml` |
+| `.github/workflows/pipeline.yml` | `uses: <owner>/Foundry/.github/workflows/pipeline.yml@<sha>` | Checkout, `foundry run`, Artefakte hochladen; ruft `build-attest.yml` |
 | `.github/workflows/build-attest.yml` | intern (isoliert, SLSA L3) | Image bauen, push, SBOM- und Provenance-Attestation |
 | `.github/workflows/release.yml` | auf Tag `v*` | Changelog prüfen, Release-Notiz, Tag-Digest-Zuordnung |
 | `templates/gitlab/pipeline.gitlab-ci.yml` | `include:` | gleiche Stufen für GitLab (Prüfstand nutzt GitLab) |
 
-Die Aufrufer übergeben nur `werkbank.toml`. Geheimnisse: keine für den Bau (schlüssellose Signatur über OIDC); `COMPANY_MCP_*` für Ereignisse über Pforte (CI-Föderation statt statischer Token, sobald Pforte M2 steht).
+Die Aufrufer übergeben nur `foundry.toml`. Geheimnisse: keine für den Bau (schlüssellose Signatur über OIDC); `COMPANY_MCP_*` für Ereignisse über Portcullis (CI-Föderation statt statischer Token, sobald Portcullis M2 steht).
 
-## Schnittstelle zu Testfeld und Schild
+## Schnittstelle zu Crucible und Aegis
 
 | Aufruf | Vertrag |
 |---|---|
-| `testfeld run --stage <s> --results out/test-results/<s>/` | Exit-Code 0/1; JUnit-XML und `summary.json` im Ordner; Werkbank meldet nichts selbst, Testfeld sendet `test.completed` |
-| `schild scan --sbom out/sbom/<komp>.cdx.json --image <digest>` | Exit-Code 0/1; SARIF in `out/security/`; Schild sendet `security.gate_evaluated` |
+| `crucible run --stage <s> --results out/test-results/<s>/` | Exit-Code 0/1; JUnit-XML und `summary.json` im Ordner; Foundry meldet nichts selbst, Crucible sendet `test.completed` |
+| `aegis scan --sbom out/sbom/<komp>.cdx.json --image <digest>` | Exit-Code 0/1; SARIF in `out/security/`; Aegis sendet `security.gate_evaluated` |
 
-Werkbank kennt die Inhalte nicht. Fehlen die CLIs, bricht die jeweilige Stufe mit „Testfeld/Schild nicht installiert“ ab (nie stilles Überspringen).
+Foundry kennt die Inhalte nicht. Fehlen die CLIs, bricht die jeweilige Stufe mit „Crucible/Aegis nicht installiert“ ab (nie stilles Überspringen).
 
 ## Ereignisse
 
@@ -67,8 +67,8 @@ Werkbank kennt die Inhalte nicht. Fehlen die CLIs, bricht die jeweilige Stufe mi
 ```
 out/
   build/<komp>/            Bau-Ausgaben
-  test-results/<stufe>/    von Testfeld
-  security/                von Schild (SARIF)
+  test-results/<stufe>/    von Crucible
+  security/                von Aegis (SARIF)
   sbom/<komp>.cdx.json
   provenance/<komp>.intoto.jsonl   (nur CI)
   report.json              Stufenstatus, Digests, Dauer
@@ -76,6 +76,6 @@ out/
 
 ## Änderungen bei Nachbarn
 
-- sdlc-plattform: `deploy.yml` baut nicht mehr selbst (geht an Rampe, nimmt Digest). Golden Path liest Digests aus `report.json`.
+- sdlc-plattform: `deploy.yml` baut nicht mehr selbst (geht an Slipway, nimmt Digest). Golden Path liest Digests aus `report.json`.
 - ACTOR: Merge-Commit mit Trailern `Spec-Ref:` und `Task-Ref:`.
-- Alle Repos: `werkbank.toml`, Toolchain-Dateien, CI-Hülle statt eigener Workflows (Migration je Repo, M2).
+- Alle Repos: `foundry.toml`, Toolchain-Dateien, CI-Hülle statt eigener Workflows (Migration je Repo, M2).
