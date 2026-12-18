@@ -5,6 +5,7 @@
 > **Lokale Testkonten:** Nicht anwendbar, da es noch keine ausfuehrbare Anwendung
 > gibt. Es gibt keine Login-Seite und daher keinen authentifizierten UI-Screenshot;
 > Artefakt- und Build-Testdaten entstehen erst mit der geplanten Implementierung.
+> [Lokaler Testdaten- und Funktionsumfang](docs/local-demo.md).
 
 Foundry soll aus einem Commit ein unveränderliches Artefakt mit Digest, SBOM und Herkunftsnachweis bauen. Eine gemeinsame Pipeline soll lokal und in CI laufen; Crucible verantwortet Tests, Aegis die Sicherheitsbewertung und Slipway den Deploy.
 
