@@ -11,3 +11,9 @@ Foundry soll Build-Abläufe vereinheitlichen und das getestete Artefakt über se
 3. Der [Pipeline-Vertrag](specs/03-schnittstellen-und-ereignisse.md) zeigt Konfiguration und Übergaben; der [Umsetzungsplan](specs/04-architektur-und-plan.md) beschreibt Abhängigkeiten und Billing-Blocker.
 
 Dieses Repository enthält noch keine ausführbare Pipeline. `foundry run` ist ein Entwurf, keine Installations- oder Startanweisung.
+
+## Lokale Testdaten
+
+Es gibt noch keine lauffähige Build-Pipeline, Konten oder erzeugte Testartefakte.
+Der Spezifikationsstand ist in [docs/local-demo.md](docs/local-demo.md)
+festgehalten.
