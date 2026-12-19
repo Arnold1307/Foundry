@@ -17,3 +17,9 @@ Dieses Repository enthält noch keine ausführbare Pipeline. `foundry run` ist e
 Es gibt noch keine lauffähige Build-Pipeline, Konten oder erzeugte Testartefakte.
 Der Spezifikationsstand ist in [docs/local-demo.md](docs/local-demo.md)
 festgehalten.
+
+## Engineering-Leitfaden und Agenten
+
+- [Engineering- und Spezifikationsleitfaden](docs/engineering-guide.md)
+- [Agent-Anweisungen](AGENTS.md)
+- [Skills](.agents/skills/) und [Agents](.agents/agents/)
