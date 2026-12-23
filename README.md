@@ -6,6 +6,12 @@
 
 Status: **erste Version (0.1.0)**, Kommandozeile und GitHub Action, noch ohne Einsatz in einem fremden Team · Phase 5 der SDLC-Kette · MIT
 
+## So sieht es aus
+
+![Foundry-Demo: grüner Lauf, abgebrochener Lauf und Workflow-Prüfung](docs/screenshots/demo.png)
+
+**Was du siehst:** Oben ein erfolgreicher Lauf mit Prüfsumme des Artefakts. In der Mitte schlägt ein Test fehl, danach läuft keine weitere Stufe. Unten meldet `lint-ci` einen unsicheren Workflow. Alle Daten sind erfunden.
+
 ## In zwei Minuten ausprobieren
 
 Braucht Python 3.12 oder neuer. Kein Server, kein Konto.
@@ -53,6 +59,13 @@ steps:
 - `slsa_level` ist immer `none`: Herkunft signiert Foundry nicht. Dafür `actions/attest-build-provenance` nutzen, Slipway prüft sie.
 - Keine eigene SBOM. Die Stufe `scan` ruft das Werkzeug auf, das ihr dort eintragt.
 - `lint-ci --fix` fragt github.com; Branches wie `release/v1` löst es nicht auf, sondern meldet sie.
+
+## Mitwirken und Sicherheit
+
+- **`main` ist geschützt.** Nur der Inhaber `Arnold1307` kann dort pushen oder Pull Requests mergen. Force-Push und Löschen von `main` sind für alle gesperrt.
+- **Änderungen von anderen** laufen über einen eigenen Branch oder Fork und einen Pull Request. Zuständig für das Review ist laut [CODEOWNERS](.github/CODEOWNERS) der Inhaber.
+- **Keine Geheimnisse ins Repo.** `.env`-Dateien und private Schlüssel sind per `.gitignore` ausgeschlossen; Secret Scanning mit Push Protection ist eingeschaltet.
+- **Sicherheitslücken** bitte vertraulich melden: [SECURITY.md](SECURITY.md).
 
 ## Mehr
 
