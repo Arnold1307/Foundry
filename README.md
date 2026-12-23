@@ -1,34 +1,63 @@
-# Foundry – Build, CI und Artefakte
+# Foundry – Build und CI
 
-> **Status: Entwurf.** Die Specs warten auf Freigabe; dieses Repository enthält noch keinen Code. Foundry ist Phase 5 der SDLC-Kette.
+> **Derselbe Befehl lokal und in der CI. Und ein Prüfer, der unsichere Workflows nicht nur meldet, sondern pinnt.**
 
-> **Lokale Testkonten:** Nicht anwendbar, da es noch keine ausfuehrbare Anwendung
-> gibt. Es gibt keine Login-Seite und daher keinen authentifizierten UI-Screenshot;
-> Artefakt- und Build-Testdaten entstehen erst mit der geplanten Implementierung.
-> [Lokaler Testdaten- und Funktionsumfang](docs/local-demo.md).
+„Bei mir lief es“ kostet Zeit, und Actions auf beweglichen Tags sind ein Einfallstor. Foundry führt die Stufen aus einer Datei aus, berechnet die Prüfsumme des Artefakts und ersetzt Tags durch Commit-SHAs.
 
-Foundry soll aus einem Commit ein unveränderliches Artefakt mit Digest, SBOM und Herkunftsnachweis bauen. Eine gemeinsame Pipeline soll lokal und in CI laufen; Crucible verantwortet Tests, Aegis die Sicherheitsbewertung und Slipway den Deploy.
+Status: **erste Version (0.1.0)**, Kommandozeile und GitHub Action, noch ohne Einsatz in einem fremden Team · Phase 5 der SDLC-Kette · MIT
 
-![Geplanter Foundry-Ablauf](docs/overview.svg)
+## In zwei Minuten ausprobieren
 
-## Geplanter Umfang
+Braucht Python 3.12 oder neuer. Kein Server, kein Konto.
 
-- Toolchains und Pipeline-Stufen deklarieren und vorhandene Build-Werkzeuge aufrufen.
-- Crucible und Aegis integrieren; Images einmal bauen und anhand ihres Digests weiterreichen.
-- CycloneDX-SBOM und CI-Provenance erzeugen sowie `build.completed` melden.
+```bash
+git clone https://github.com/Arnold1307/Foundry.git && cd Foundry
+pip install -e ".[test]"
+python demo/run_demo.py     # erfundene Daten, Ergebnis in out/demo
+```
 
-Geplant sind Python 3.12, wiederverwendbare GitHub-Actions-Workflows und GitLab-CI-Vorlagen. `foundry run` ist ein **geplanter**, hier noch nicht verfügbarer Befehl. Die dokumentierte GitHub-Actions-Billing-Sperre blockiert den CI-Teil; die geplante lokale Pipeline M1 ist davon unabhängig. Lokal gebaute Artefakte erhalten keine CI-Provenance.
+Im eigenen Repo:
 
-## Einstieg und Dokumentation
+```bash
+foundry lint-ci .
+```
 
-- [Einführung und Onboarding](INTRODUCTION.md)
-- [Vision und Abgrenzung](specs/01-vision-und-abgrenzung.md)
-- [Anforderungen und Akzeptanzkriterien](specs/02-anforderungen.md)
-- [Pipeline-Vertrag und Ereignisse](specs/03-schnittstellen-und-ereignisse.md)
-- [Architektur und Umsetzungsplan](specs/04-architektur-und-plan.md)
+## Befehle
 
-## Engineering-Leitfaden und Agenten
+| Befehl | Zweck |
+|---|---|
+| `foundry init` | `foundry.toml` aus dem Repo vorschlagen |
+| `foundry run [--stage …] [--events …]` | alle Stufen ausführen, Bericht und `build.completed` |
+| `foundry doctor <repos…>` | Java-, Node- und Python-Versionen zwischen Dateien vergleichen |
+| `foundry lint-ci <repos…> [--fix]` | Workflows auf fehlende SHAs, Rechte, Zeitlimits prüfen |
 
-- [Engineering- und Spezifikationsleitfaden](docs/engineering-guide.md)
-- [Agent-Anweisungen](AGENTS.md)
-- [Skills](.agents/skills/) und [Agents](.agents/agents/)
+Exit-Codes: `0` in Ordnung, `1` Befund, `2` Fehler im Aufruf oder in einer Datei.
+
+Foundry schreibt Ereignisse nach `sdlc-event/v1` in eine Datei (`--events`). Prüfen und zustellen übernimmt `sdlc-events` aus [sdlc-contracts](https://github.com/Arnold1307/sdlc-contracts).
+
+**Nachgewiesen:** Auf den eigenen Repos fand `lint-ci` 134 Actions ohne SHA und einen Tag, den es nicht mehr gab.
+
+## In GitHub Actions
+
+```yaml
+permissions: { contents: read }
+steps:
+  - uses: actions/checkout@v7
+  - uses: Arnold1307/Foundry@main     # für den Betrieb auf einen Commit festlegen
+    with:
+      args: lint-ci
+```
+
+## Grenzen
+
+- `slsa_level` ist immer `none`: Herkunft signiert Foundry nicht. Dafür `actions/attest-build-provenance` nutzen, Slipway prüft sie.
+- Keine eigene SBOM. Die Stufe `scan` ruft das Werkzeug auf, das ihr dort eintragt.
+- `lint-ci --fix` fragt github.com; Branches wie `release/v1` löst es nicht auf, sondern meldet sie.
+
+## Mehr
+
+- [Einführung](INTRODUCTION.md) und [Demo im Detail](docs/local-demo.md)
+- [Engineering-Leitfaden](docs/engineering-guide.md) und [Agent-Anweisungen](AGENTS.md)
+- [Zielbild als Grafik](docs/overview.svg). Es zeigt mehr, als heute umgesetzt ist.
+- Specs: [01](specs/01-vision-und-abgrenzung.md), [02](specs/02-anforderungen.md), [03](specs/03-schnittstellen-und-ereignisse.md), [04](specs/04-architektur-und-plan.md). Sie beschreiben das Ziel; bei Abweichungen gilt der Code und der Abschnitt „Grenzen“.
+- Alle Werkzeuge zusammen: `python chain-demo/run.py` in [sdlc-plattform](https://github.com/Arnold1307/sdlc-plattform)

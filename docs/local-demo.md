@@ -1,11 +1,14 @@
-# Foundry: lokaler Testumfang
+# Foundry: Demo und lokale Daten
 
-Weiterführende Projekt- und Änderungsregeln: [Engineering- und Spezifikationsleitfaden](engineering-guide.md).
+```bash
+pip install -e ".[test]"
+python demo/run_demo.py
+pytest
+```
 
-Foundry enthält zurzeit nur Spezifikationen. Eine ausführbare Build-Pipeline,
-Testkonten, erzeugte Artefakte oder eine Login-Oberfläche gibt es noch nicht.
-Build- und Provenance-Beispiele in den Specs sind Entwürfe, keine lokal
-ausgeführten Builds.
+Die Demo nutzt nur erfundene Daten (`example.org`) und schreibt nach `out/demo`. Der Ordner wird bei jedem Lauf neu
+angelegt und nicht eingecheckt. Weicht ein Schritt vom erwarteten Exit-Code ab, bricht sie ab; die CI führt sie deshalb mit aus.
 
-Es ist daher kein authentifizierter UI-Screenshot anwendbar. Einstieg:
-[README](../README.md) und [INTRODUCTION](../INTRODUCTION.md).
+Es gibt keine Anwendung mit Login und daher keine Testkonten.
+
+Regeln für Änderungen: [Engineering-Leitfaden](engineering-guide.md) · [README](../README.md)

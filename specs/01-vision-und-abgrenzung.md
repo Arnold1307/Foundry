@@ -1,5 +1,7 @@
 # Foundry 01: Vision und Abgrenzung
 
+> Umsetzungsstand 22.12.2026: Diese Spec beschreibt das Zielbild. Version 0.1.0 setzt einen Teil davon als Kommandozeile um, siehe [README](../README.md#grenzen).
+
 Status: Entwurf · 12.12.2026 · Übernimmt aus WS-12: A-4, A-8, A-9 (Bau-Teil); aus WS-21: A-4
 
 ## Problem
