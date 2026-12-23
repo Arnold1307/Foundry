@@ -35,3 +35,8 @@ Die [Projektübersicht](overview.svg) visualisiert den Kontext, ersetzt aber kei
 
 Der aktuelle lokale Umfang steht in [local-demo.md](local-demo.md). Build-Ausführung und Release-Freigabe sind getrennte Verantwortlichkeiten; verweise bei Schnittstellenänderungen auf die jeweiligen Nachbar-Specs, statt deren Verhalten hier zu duplizieren.
 
+## Git-Historie und Pull Requests
+
+Für freigegebene Historienbereinigungen gilt die lokale
+[Checkliste](../.agents/skills/git-historienbereinigung/SKILL.md): Zugangsdaten zuerst
+sperren oder rotieren, Referenzen und Sicherungen prüfen und GitHub-PR-Refs gesondert behandeln.
