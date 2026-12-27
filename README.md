@@ -56,7 +56,7 @@ steps:
 
 ## Grenzen
 
-- `slsa_level` ist immer `none`: Herkunft signiert Foundry nicht. Dafür `actions/attest-build-provenance` nutzen, Slipway prüft sie.
+- `foundry run` reports `slsa_level: none`; it does not build or sign OCI images. The reusable workflow `.github/workflows/build-attest.yml` can build a caller-provided Dockerfile, publish the digest to GHCR, and attach provenance plus a CycloneDX 1.6 SBOM attestation on protected refs. No repository currently calls it, and no live artifact or attestation has been verified.
 - Keine eigene SBOM. Die Stufe `scan` ruft das Werkzeug auf, das ihr dort eintragt.
 - `lint-ci --fix` fragt github.com; Branches wie `release/v1` löst es nicht auf, sondern meldet sie.
 

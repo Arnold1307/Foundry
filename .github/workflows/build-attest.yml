@@ -1,0 +1,147 @@
+name: Build and attest OCI image
+
+on:
+  workflow_call:
+    inputs:
+      image:
+        description: Fully qualified GHCR image name without a tag
+        required: true
+        type: string
+      context:
+        description: Build context relative to the caller repository
+        required: false
+        default: .
+        type: string
+      dockerfile:
+        description: Dockerfile path relative to the caller repository
+        required: true
+        type: string
+    outputs:
+      digest:
+        description: Published image digest
+        value: ${{ jobs.publish.outputs.digest }}
+      provenance_url:
+        description: GitHub provenance attestation
+        value: ${{ jobs.publish.outputs.provenance_url }}
+      sbom_attestation_url:
+        description: GitHub SBOM attestation
+        value: ${{ jobs.publish.outputs.sbom_attestation_url }}
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.image }}
+  cancel-in-progress: true
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Require a protected non-PR ref
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'pull_request_target' || !github.ref_protected }}
+        run: |
+          echo "::error::Image publication requires a protected ref and cannot run for pull requests."
+          exit 1
+
+  publish:
+    needs: guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+      provenance_url: ${{ steps.provenance.outputs.attestation-url }}
+      sbom_attestation_url: ${{ steps.sbom-attestation.outputs.attestation-url }}
+    steps:
+      - name: Validate image name
+        shell: bash
+        env:
+          IMAGE: ${{ inputs.image }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          if [[ ! "$IMAGE" =~ ^ghcr\.io/[a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._/-]*$ ]]; then
+            echo "::error::image must be a lowercase GHCR name without a tag."
+            exit 1
+          fi
+          image_owner="${IMAGE#ghcr.io/}"
+          image_owner="${image_owner%%/*}"
+          expected_owner="$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]')"
+          if [[ "$image_owner" != "$expected_owner" ]]; then
+            echo "::error::image must be published under the caller repository owner."
+            exit 1
+          fi
+
+      - name: Check out caller source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and publish image
+        id: build
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: ${{ inputs.context }}
+          file: ${{ inputs.dockerfile }}
+          push: true
+          tags: ${{ inputs.image }}:sha-${{ github.sha }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          provenance: false
+          sbom: false
+
+      - name: Attest image provenance
+        id: provenance
+        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
+        with:
+          subject-name: ${{ inputs.image }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+
+      - name: Prepare SBOM output directory
+        run: mkdir -p out/sbom
+
+      - name: Generate CycloneDX SBOM
+        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0
+        with:
+          image: ${{ inputs.image }}@${{ steps.build.outputs.digest }}
+          format: cyclonedx-json
+          syft-version: v1.58.0
+          output-file: out/sbom/image.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: Require CycloneDX 1.6 output
+        run: python -c "import json; from pathlib import Path; sbom=json.loads(Path('out/sbom/image.cdx.json').read_text(encoding='utf-8')); assert sbom.get('specVersion') == '1.6', 'Syft did not produce a CycloneDX 1.6 SBOM'"
+
+      - name: Attest image SBOM
+        id: sbom-attestation
+        uses: actions/attest@daf44fb950173508f38bd2406030372c1d1162b1 # v3
+        with:
+          subject-name: ${{ inputs.image }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          predicate-type: https://cyclonedx.org/bom
+          predicate-path: out/sbom/image.cdx.json
+          push-to-registry: true
+
+      - name: Archive SBOM
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: sbom-${{ github.sha }}
+          path: out/sbom/image.cdx.json
+          if-no-files-found: error
+          retention-days: 90
