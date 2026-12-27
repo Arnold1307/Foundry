@@ -34,7 +34,7 @@ foundry lint-ci .
 |---|---|
 | `foundry init` | `foundry.toml` aus dem Repo vorschlagen |
 | `foundry run [--stage …] [--events …]` | alle Stufen ausführen, Bericht und `build.completed` |
-| `foundry doctor <repos…>` | Java-, Node- und Python-Versionen zwischen Dateien vergleichen |
+| `foundry doctor <repos…>` | Java-, Node- und Python-Versionen zwischen Dateien vergleichen; explizite `node-version-file`-Pfade prüfen |
 | `foundry lint-ci <repos…> [--fix]` | Workflows auf fehlende SHAs, Rechte, Zeitlimits prüfen |
 
 Exit-Codes: `0` in Ordnung, `1` Befund, `2` Fehler im Aufruf oder in einer Datei.

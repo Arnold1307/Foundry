@@ -155,6 +155,21 @@ def test_ak3_ci_contradicts_the_declared_java_version(tmp_path):
     assert doctor.check(tmp_path) == []
 
 
+def test_doctor_accepts_project_scoped_node_version_files(tmp_path):
+    (tmp_path / ".nvmrc").write_text("26\n", encoding="utf-8")
+    website = tmp_path / "website"
+    website.mkdir()
+    (website / ".nvmrc").write_text("22\n", encoding="utf-8")
+    workflow(tmp_path, "node-version-file: website/.nvmrc\n")
+    assert doctor.check(tmp_path) == []
+
+
+def test_doctor_reports_a_missing_node_version_file(tmp_path):
+    path = workflow(tmp_path, "node-version-file: website/.nvmrc\n")
+    [finding] = doctor.check(tmp_path)
+    assert (finding.rule, finding.path, finding.line) == ("TOOLCHAIN_NOT_DECLARED", path, 1)
+
+
 def test_cli_init_and_run_end_to_end(tmp_path):
     (tmp_path / "package-lock.json").write_text("{}", encoding="utf-8")
     assert main(["init", str(tmp_path)]) == 0
