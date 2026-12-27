@@ -40,11 +40,13 @@ e2e = "main-only"
 | Datei | Aufruf | Inhalt |
 |---|---|---|
 | `.github/workflows/pipeline.yml` | `uses: <owner>/Foundry/.github/workflows/pipeline.yml@<sha>` | Checkout, `foundry run`, Artefakte hochladen; ruft `build-attest.yml` |
-| `.github/workflows/build-attest.yml` | intern (isoliert, SLSA L3) | Image bauen, push, SBOM- und Provenance-Attestation |
+| `.github/workflows/build-attest.yml` | `workflow_call` aus einem geschützten Nicht-PR-Ref | `image`, `context`, `dockerfile`; baut und pusht nach GHCR, attests Provenance und CycloneDX-1.6-SBOM, gibt Digest und Attestierungs-URLs aus |
 | `.github/workflows/release.yml` | auf Tag `v*` | Changelog prüfen, Release-Notiz, Tag-Digest-Zuordnung |
 | `templates/gitlab/pipeline.gitlab-ci.yml` | `include:` | gleiche Stufen für GitLab (Prüfstand nutzt GitLab) |
 
-Die Aufrufer übergeben nur `foundry.toml`. Geheimnisse: keine für den Bau (schlüssellose Signatur über OIDC); `COMPANY_MCP_*` für Ereignisse über Portcullis (CI-Föderation statt statischer Token, sobald Portcullis M2 steht).
+`pipeline.yml` soll künftig nur `foundry.toml` entgegennehmen; dieser Orchestrator ist noch nicht implementiert. Der aktuelle `build-attest.yml`-Baustein nimmt `image`, `context` und `dockerfile` entgegen. Geheimnisse: keine für den Bau (schlüssellose Signatur über OIDC); `COMPANY_MCP_*` für Ereignisse über Portcullis (CI-Föderation statt statischer Token, sobald Portcullis M2 steht).
+
+Der wiederverwendbare Image-Workflow ist ein Baustein, nicht die Foundry-Orchestrierung: `foundry run` ruft ihn noch nicht auf, kein Repo ist dafür migriert, und `build.completed` wird dadurch noch nicht zugestellt.
 
 ## Schnittstelle zu Crucible und Aegis
 
