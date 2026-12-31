@@ -7,7 +7,7 @@ name = "sdlc-foundry"
 version = "0.1.0"
 description = "Eine Pipeline-Datei, lokal und in CI derselbe Lauf"
 readme = "README.md"
-license = "MIT"
+license = "LicenseRef-Proprietary"
 requires-python = ">=3.12"
 dependencies = []
 
